@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050b16">
+<title>J.A.R.V.I.S. — Personal AI</title>
+<style>
+:root{--bg:#050b16;--panel:#0b1728;--line:#17446a;--cyan:#43d9ff;--blue:#168bd1;--muted:#86a9c2;--white:#e8f7ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 8%,#102e4c 0,#071323 38%,var(--bg) 75%);color:var(--white);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{max-width:900px;margin:auto;padding:22px 16px 32px}.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #17446a;padding-bottom:14px}.brand{letter-spacing:.22em;color:var(--cyan);font-weight:700}.status{font-size:12px;color:#8ce7b0}.hero{text-align:center;padding:30px 0 20px}.orb{width:154px;height:154px;margin:0 auto 18px;border-radius:50%;border:1px solid #39caff;box-shadow:0 0 20px #168bd177,inset 0 0 25px #168bd144;display:grid;place-items:center;position:relative;background:radial-gradient(circle,#17466a 0,#0b1a2c 48%,#07101d 70%)}.orb:before,.orb:after{content:"";position:absolute;border:1px solid #43d9ff88;border-radius:50%;inset:10px;animation:spin 12s linear infinite}.orb:after{inset:-8px;border-style:dashed;animation-direction:reverse;animation-duration:22s}.core{font-size:35px;color:var(--cyan);text-shadow:0 0 18px var(--cyan)}@keyframes spin{to{transform:rotate(360deg)}}h1{font-size:23px;letter-spacing:.18em;margin:0;color:#dff8ff} .sub{color:var(--muted);font-size:12px;letter-spacing:.12em;margin-top:7px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}.tile,.chat{background:linear-gradient(145deg,#0d2035,#081321);border:1px solid var(--line);border-radius:13px}.tile{padding:13px;text-align:center}.tile b{display:block;color:var(--cyan);font-size:12px;letter-spacing:.08em}.tile span{font-size:11px;color:var(--muted)}
+.chat{padding:15px}.chathead{display:flex;justify-content:space-between;align-items:center;color:var(--cyan);font-size:12px;letter-spacing:.13em;margin-bottom:12px}.messages{height:220px;overflow:auto;padding:4px 0;display:flex;flex-direction:column;gap:10px}.msg{max-width:88%;padding:10px 12px;border-radius:10px;background:#102941;color:#dff6ff;font-size:14px;line-height:1.45}.msg.user{align-self:flex-end;background:#123b59;border:1px solid #1d6890}.msg small{display:block;color:#78b6d6;font-size:10px;margin-bottom:4px;letter-spacing:.1em}.compose{display:flex;gap:8px;margin-top:12px}.compose input{min-width:0;flex:1;background:#06111f;border:1px solid #245477;border-radius:9px;padding:13px;color:white;font-size:14px;outline:none}.btn{border:1px solid #2b9ac7;background:#0d3551;color:#dffaff;border-radius:9px;padding:11px 13px;font-weight:600}.btn.primary{background:#0875a9}.btn:active{transform:scale(.98)}.actions{display:flex;gap:8px;margin-top:9px}.actions .btn{flex:1;font-size:12px}.note{color:#7898af;font-size:11px;line-height:1.5;margin:15px 3px}.footer{text-align:center;color:#53748c;font-size:10px;letter-spacing:.15em;margin-top:25px}
+@media(max-width:520px){main{padding:16px 12px 26px}.grid{gap:7px}.tile{padding:10px 5px}.orb{width:138px;height:138px}.messages{height:205px}.compose .btn{padding:10px}}
+</style>
+</head>
+<body>
+<main>
+ <header class="top"><div class="brand">STARK // SYSTEMS</div><div class="status">● SYSTEM ONLINE</div></header>
+ <section class="hero">
+  <div class="orb"><div class="core">J</div></div>
+  <h1>J.A.R.V.I.S.</h1><div class="sub">JUST A RATHER VERY INTELLIGENT SYSTEM</div>
+ </section>
+ <section class="grid">
+  <div class="tile"><b>CORE</b><span>Interface active</span></div>
+  <div class="tile"><b>VOICE</b><span id="voiceStatus">Ready</span></div>
+  <div class="tile"><b>MEMORY</b><span>Local demo</span></div>
+ </section>
+ <section class="chat">
+  <div class="chathead"><span>◈ COMMUNICATION CHANNEL</span><span>v0.1</span></div>
+  <div class="messages" id="messages" aria-live="polite">
+   <div class="msg"><small>JARVIS</small>Good day. JARVIS interface is online. How may I assist you?</div>
+  </div>
+  <form class="compose" id="form"><input id="prompt" autocomplete="off" placeholder="Talk to JARVIS..." aria-label="Message"><button class="btn primary" type="submit">SEND</button></form>
+  <div class="actions"><button class="btn" id="mic">🎙 SPEAK</button><button class="btn" id="say">🔊 REPEAT</button><button class="btn" id="clear">CLEAR</button></div>
+ </section>
+ <p class="note">Prototype v0.1 — This is the first interface build. It can demonstrate basic browser voice features where supported, but it is not connected to an AI model yet. Do not enter passwords or private information.</p>
+ <div class="footer">PERSONAL ASSISTANT // INITIALIZING THE FUTURE</div>
+</main>
+<script>
+const messages=document.getElementById('messages'), input=document.getElementById('prompt');
+let lastReply='Good day. JARVIS interface is online. How may I assist you?';
+function add(text,who){const d=document.createElement('div');d.className='msg '+(who==='YOU'?'user':'');const s=document.createElement('small');s.textContent=who;d.append(s,document.createTextNode(text));messages.append(d);messages.scrollTop=messages.scrollHeight;}
+function respond(q){const t=q.toLowerCase();let r;
+ if(/hello|hi|မင်္ဂလာပါ|ဟယ်လို/.test(t))r='Hello. It is good to hear from you. What can I do for you?';
+ else if(/your name|နာမည်/.test(t))r='I am JARVIS, your personal assistant interface.';
+ else if(/time|အချိန်/.test(t))r='Your device local time is '+new Date().toLocaleTimeString()+'.';
+ else if(/date|နေ့စွဲ|ရက်စွဲ/.test(t))r='Today is '+new Date().toLocaleDateString()+'.';
+ else if(/help|ကူညီ/.test(t))r='I am currently running in prototype mode. AI brain and advanced controls will be connected in a later phase.';
+ else r='Command received. My AI brain is not connected yet. We will add real AI responses in Phase 2.';
+ lastReply=r;add(r,'JARVIS');}
+document.getElementById('form').addEventListener('submit',e=>{e.preventDefault();const q=input.value.trim();if(!q)return;add(q,'YOU');input.value='';respond(q);});
+document.getElementById('clear').onclick=()=>{messages.innerHTML='';lastReply='';};
+document.getElementById('say').onclick=()=>{if(!lastReply)return;if(!('speechSynthesis'in window)){alert('Speech playback is not supported in this browser.');return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(lastReply);u.lang='en-US';speechSynthesis.speak(u);};
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+document.getElementById('mic').onclick=()=>{if(!SpeechRecognition){alert('Voice recognition is not supported here. Try Chrome on Android, or type your message.');return;}const rec=new SpeechRecognition();rec.lang='my-MM';rec.interimResults=false;document.getElementById('voiceStatus').textContent='Listening…';rec.onresult=e=>{input.value=e.results[0][0].transcript;document.getElementById('voiceStatus').textContent='Ready';};rec.onerror=()=>document.getElementById('voiceStatus').textContent='Unavailable';rec.onend=()=>{if(document.getElementById('voiceStatus').textContent==='Listening…')document.getElementById('voiceStatus').textContent='Ready';};rec.start();};
+</script>
+</body></html>
